@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cercado Virtual GPS — Vanguardia MX</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%}
+body{background:#e8e4dc;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;padding:20px}
+#wrap{background:#f4f2ed;max-width:720px;width:100%;border:1px solid #ccc9bf;overflow:hidden;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,0.10)}
+.hdr{background:#111;color:#fff;padding:18px 22px 14px}
+.hdr-eye{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#777;margin-bottom:5px}
+.hdr-title{font-size:19px;font-weight:700;line-height:1.25;color:#fff;margin-bottom:3px}
+.hdr-sub{font-size:11.5px;color:#aaa;line-height:1.4}
+.scene-wrap{position:relative;background:#c8e8a8;overflow:hidden;border-bottom:2px solid #ccc9bf}
+#mc{display:block;width:100%;height:auto}
+.phases-bar{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid #ddd9d0}
+.ph{padding:13px 15px;border-right:1px solid #ddd9d0;background:#fff}
+.ph:last-child{border-right:none}
+.ph-tag{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.ph-tag.ok{color:#0d7d5a}.ph-tag.warn{color:#9a6010}.ph-tag.shock{color:#982020}
+.ph-h{font-size:12px;font-weight:700;color:#111;margin-bottom:4px}
+.ph-p{font-size:10.5px;color:#555;line-height:1.55}
+.animals-hdr{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;padding:11px 18px 7px;background:#eeece7;border-bottom:1px solid #ddd9d0}
+.animals-row{display:grid;grid-template-columns:1fr 1fr 1fr;background:#eeece7}
+.ac{padding:10px 12px 13px;border-right:1px solid #ddd9d0;text-align:center}
+.ac:last-child{border-right:none}
+.ac-name{font-size:11.5px;font-weight:700;color:#111;margin:5px 0 2px}
+.ac-desc{font-size:10px;color:#666;line-height:1.4}
+.status-bar{padding:12px 18px;background:#fff;border-top:1px solid #ddd9d0;border-bottom:1px solid #ddd9d0}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:18px;font-size:10.5px;font-weight:700}
+.pill.ok{background:#e6f7f0;color:#0a6046;border:1px solid #1a9e72}
+.pill.warn{background:#fdf4e0;color:#7a4409;border:1px solid #e8960e}
+.pill.shock{background:#fceaea;color:#751c1c;border:1px solid #d94040}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.ok{background:#1a9e72}.dot.warn{background:#e8960e}
+.dot.shock{background:#d94040;animation:blk .35s steps(1) infinite}
+@keyframes blk{0%,100%{opacity:1}50%{opacity:0.1}}
+.flow-wrap{padding:12px 18px 13px;background:#f4f2ed;border-top:1px solid #ddd9d0}
+.flow-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin-bottom:9px}
+.flow-row{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:6px}
+.fi{font-size:10.5px;color:#333;background:#e8e5e0;padding:7px 9px;flex:1;min-width:80px;line-height:1.35;text-align:center;border-radius:4px}
+.fi strong{display:block;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:#999;margin-bottom:2px}
+.fa{font-size:13px;color:#bbb;padding:0 3px;align-self:center;flex-shrink:0}
+.credits{padding:9px 18px;border-top:1px solid #ddd9d0;display:flex;justify-content:space-between;align-items:center;background:#eeece7;flex-wrap:wrap;gap:4px}
+.cs{font-size:9px;color:#aaa}.cb{font-size:9.5px;font-weight:700;color:#666}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<div class="hdr">
+  <div class="hdr-eye">Tecnología ganadera · Infografía animada</div>
+  <div class="hdr-title">Cercado virtual GPS: así funciona el collar electrónico</div>
+  <div class="hdr-sub">Sin alambre ni postes — el ganadero define el límite desde su celular y el collar corrige automáticamente al animal</div>
+</div>
+
+<div class="scene-wrap">
+  <canvas id="mc"></canvas>
+</div>
+
+<div class="phases-bar">
+  <div class="ph"><div class="ph-tag ok">Estado 1 — Seguro</div><div class="ph-h">Dentro de la zona</div><div class="ph-p">El animal pasta libremente. El collar transmite su posición vía GPS cada pocos segundos al ganadero.</div></div>
+  <div class="ph"><div class="ph-tag warn">Estado 2 — Alerta</div><div class="ph-h">Cerca del límite</div><div class="ph-p">El collar emite señal sonora. Con el tiempo el animal aprende a asociarla con el borde y retrocede.</div></div>
+  <div class="ph"><div class="ph-tag shock">Estado 3 — Corrección</div><div class="ph-h">Cruza el límite</div><div class="ph-p">Pulso eléctrico leve y automático. El animal regresa. Ocurre principalmente los primeros días de adaptación.</div></div>
+</div>
+
+<div class="animals-hdr">Animales compatibles con el sistema</div>
+<div class="animals-row">
+  <div class="ac">
+    <svg width="76" height="50" viewBox="0 0 76 50" style="display:block;margin:0 auto">
+      <ellipse cx="32" cy="31" rx="21" ry="12" fill="#f0eeea" stroke="#444" stroke-width="0.8"/>
+      <ellipse cx="51" cy="27" rx="9.5" ry="8.5" fill="#f0eeea" stroke="#444" stroke-width="0.8"/>
+      <ellipse cx="22" cy="28" rx="7" ry="5" fill="#222"/>
+      <ellipse cx="40" cy="33" rx="5" ry="4" fill="#222"/>
+      <ellipse cx="46" cy="24" rx="4" ry="3.5" fill="#222" transform="rotate(-10 46 24)"/>
+      <path d="M57 20 Q60 14 58 11" fill="none" stroke="#888" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M55 20 Q59 14 57 10" fill="none" stroke="#888" stroke-width="1.1" stroke-linecap="round"/>
+      <ellipse cx="55" cy="30" rx="4" ry="3" fill="#f0d0c0" stroke="#b0907a" stroke-width="0.5"/>
+      <line x1="17" y1="41" x2="15" y2="49" stroke="#555" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="25" y1="42" x2="24" y2="49" stroke="#555" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="37" y1="42" x2="37" y2="49" stroke="#555" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="45" y1="41" x2="46" y2="49" stroke="#555" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="43" y="23" width="11" height="5.5" rx="2.5" fill="#1a9e72" stroke="#0a6046" stroke-width="0.6"/>
+      <circle cx="48" cy="17" r="1.6" fill="#1a9e72" opacity="0.8"/>
+    </svg>
+    <div class="ac-name">Vaca</div>
+    <div class="ac-desc">Aprende rápido la asociación sonido–límite. Contención &gt;99%</div>
+  </div>
+  <div class="ac">
+    <svg width="76" height="50" viewBox="0 0 76 50" style="display:block;margin:0 auto">
+      <ellipse cx="33" cy="32" rx="17" ry="10" fill="#f2f0eb" stroke="#ccc" stroke-width="0.7"/>
+      <circle cx="20" cy="28" r="7" fill="#eeece8" stroke="#ccc" stroke-width="0.5"/>
+      <circle cx="28" cy="24" r="7.5" fill="#f2f0ec" stroke="#ccc" stroke-width="0.5"/>
+      <circle cx="36" cy="24" r="7" fill="#eeece8" stroke="#ccc" stroke-width="0.5"/>
+      <circle cx="44" cy="27" r="6.5" fill="#f2f0ec" stroke="#ccc" stroke-width="0.5"/>
+      <circle cx="51" cy="29" r="8.5" fill="#f0eee8" stroke="#ccc" stroke-width="0.8"/>
+      <ellipse cx="44" cy="23" rx="3" ry="4.5" fill="#e8c0a0" stroke="#ccc" stroke-width="0.5" transform="rotate(-20 44 23)"/>
+      <ellipse cx="57" cy="23" rx="3" ry="4.5" fill="#e8c0a0" stroke="#ccc" stroke-width="0.5" transform="rotate(20 57 23)"/>
+      <ellipse cx="52" cy="32" rx="3" ry="2.5" fill="#e8c0a0" stroke="#d0a080" stroke-width="0.4"/>
+      <line x1="20" y1="41" x2="18" y2="49" stroke="#bbb" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="27" y1="42" x2="26" y2="49" stroke="#bbb" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="37" y1="42" x2="37" y2="49" stroke="#bbb" stroke-width="1.7" stroke-linecap="round"/>
+      <line x1="44" y1="41" x2="45" y2="49" stroke="#bbb" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="43" y="25" width="10" height="5" rx="2.5" fill="#1a9e72" stroke="#0a6046" stroke-width="0.6"/>
+      <circle cx="48" cy="19" r="1.5" fill="#1a9e72" opacity="0.8"/>
+    </svg>
+    <div class="ac-name">Oveja</div>
+    <div class="ac-desc">Muy sensible al sonido. En rebaño la adaptación es más rápida.</div>
+  </div>
+  <div class="ac">
+    <svg width="76" height="50" viewBox="0 0 76 50" style="display:block;margin:0 auto">
+      <ellipse cx="30" cy="33" rx="19" ry="10" fill="#8B5E3C" stroke="#5a3a20" stroke-width="0.8"/>
+      <ellipse cx="48" cy="27" rx="8.5" ry="12" fill="#8B5E3C" stroke="#5a3a20" stroke-width="0.8"/>
+      <path d="M48 15 Q49 7 48 3" fill="none" stroke="#5a3a20" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M48 3 Q53 5 52 10" fill="#8B5E3C" stroke="#5a3a20" stroke-width="0.8"/>
+      <path d="M45 16 Q40 10 38 8 Q42 12 44 18" fill="#3d2010"/>
+      <path d="M47 15 Q44 8 43 5 Q46 10 48 17" fill="#3d2010"/>
+      <path d="M50 15 Q50 8 49 5 Q51 11 52 17" fill="#3d2010"/>
+      <path d="M46 15 Q43 10 41 13" fill="none" stroke="#5a3a20" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M50 15 Q53 10 55 13" fill="none" stroke="#5a3a20" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="52" cy="20" rx="5" ry="3.5" fill="#7a4e2e" stroke="#5a3a20" stroke-width="0.5"/>
+      <ellipse cx="26" cy="31" rx="6.5" ry="4.5" fill="#6a4228" opacity="0.30"/>
+      <path d="M11 36 Q5 40 8 46 Q12 42 11 36" fill="#3d2010"/>
+      <line x1="15" y1="43" x2="13" y2="49" stroke="#5a3a20" stroke-width="2" stroke-linecap="round"/>
+      <line x1="23" y1="44" x2="22" y2="49" stroke="#5a3a20" stroke-width="2" stroke-linecap="round"/>
+      <line x1="35" y1="44" x2="35" y2="49" stroke="#5a3a20" stroke-width="2" stroke-linecap="round"/>
+      <line x1="43" y1="43" x2="44" y2="49" stroke="#5a3a20" stroke-width="2" stroke-linecap="round"/>
+      <rect x="40" y="22" width="11" height="5.5" rx="2.5" fill="#1a9e72" stroke="#0a6046" stroke-width="0.6"/>
+      <circle cx="46" cy="16" r="1.6" fill="#1a9e72" opacity="0.8"/>
+    </svg>
+    <div class="ac-name">Caballo</div>
+    <div class="ac-desc">Cuello largo, muy reactivo al sonido. Aprende en 1–2 días.</div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="sb-label">Estado del collar en tiempo real</div>
+  <div class="pills">
+    <div class="pill ok"><div class="dot ok"></div>Dentro — sin intervención</div>
+    <div class="pill warn"><div class="dot warn"></div>Cerca del límite — señal sonora</div>
+    <div class="pill shock"><div class="dot shock"></div>Cruzando — pulso leve automático</div>
+  </div>
+</div>
+
+<div class="flow-wrap">
+  <div class="flow-label">Cómo funciona el sistema paso a paso</div>
+  <div class="flow-row">
+    <div class="fi"><strong>1</strong>Ganadero dibuja zona en la app</div>
+    <div class="fa">›</div>
+    <div class="fi"><strong>2</strong>Satélite rastrea el collar cada 3 s</div>
+    <div class="fa">›</div>
+    <div class="fi"><strong>3</strong>Animal se acerca al límite</div>
+    <div class="fa">›</div>
+    <div class="fi"><strong>4</strong>Collar emite sonido o pulso</div>
+    <div class="fa">›</div>
+    <div class="fi"><strong>5</strong>Animal retrocede y aprende</div>
+  </div>
+</div>
+
+<div class="credits">
+  <div class="cs">Fuentes: Rangelands 2025 · NRCS-USDA · Halter / Nofence · Animals (MDPI)</div>
+  <div class="cb">Vanguardia MX · Infografía interactiva</div>
+</div>
+
+</div><!-- #wrap -->
+
+<script>
+(function(){
+  // ---- Canvas setup con DPI fix ----
+  var C = document.getElementById('mc');
+  var wrap = document.querySelector('.scene-wrap');
+
+  // Dimensiones lógicas fijas
+  var LW = 720, LH = 340;
+
+  function resizeCanvas(){
+    var rect = wrap.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var displayW = rect.width || LW;
+    var displayH = LH * (displayW / LW);
+    // Tamaño físico del canvas (alta resolución)
+    C.width  = Math.round(displayW * dpr);
+    C.height = Math.round(displayH * dpr);
+    // Tamaño CSS (visual)
+    C.style.width  = displayW + 'px';
+    C.style.height = displayH + 'px';
+    // Escalar contexto para coordenadas lógicas
+    var ctx = C.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.scale(dpr * (displayW / LW), dpr * (displayH / LH));
+  }
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // ---- Contexto y constantes ----
+  var ctx = C.getContext('2d');
+  var W = LW, H = LH;
+  var ZX = 300, ZY = 180, ZRX = 190, ZRY = 105;
+
+  function rrp(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);
+    c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+    c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+    c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);
+    c.closePath();
+  }
+
+  function distZ(x,y){
+    return Math.sqrt((x-ZX)*(x-ZX)/(ZRX*ZRX)+(y-ZY)*(y-ZY)/(ZRY*ZRY));
+  }
+
+  // ---- Fondo ----
+  function drawBg(){
+    ctx.fillStyle='#c8e8a8';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#b0d888';ctx.fillRect(0,H*0.58,W,H*0.42);
+    for(var i=0;i<30;i++){
+      ctx.fillStyle='rgba(60,120,30,'+(0.06+0.03*Math.sin(i*1.4))+')';
+      ctx.beginPath();ctx.ellipse(15+i*24,H*0.68+Math.sin(i*1.8)*8,11,4,0,0,Math.PI*2);ctx.fill();
+    }
+    for(var i=0;i<18;i++){
+      ctx.fillStyle='rgba(60,130,30,'+(0.05+0.02*Math.cos(i*2))+')';
+      ctx.beginPath();ctx.ellipse(30+i*40,H*0.80+Math.sin(i*2.2)*6,16,5,0,0,Math.PI*2);ctx.fill();
+    }
+  }
+
+  // ---- Zona ----
+  function drawZone(){
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(ZX,ZY,ZRX,ZRY,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(20,160,90,0.10)';ctx.fill();
+    ctx.setLineDash([12,8]);
+    ctx.strokeStyle='rgba(10,100,60,0.55)';ctx.lineWidth=2;ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+    ctx.fillStyle='rgba(8,70,40,0.62)';
+    ctx.font='500 11px Arial';ctx.textAlign='center';
+    ctx.fillText('Zona de pastoreo virtual',ZX,ZY-ZRY-12);
+    ctx.font='400 9.5px Arial';ctx.fillStyle='rgba(8,70,40,0.42)';
+    ctx.fillText('límite definido desde la app',ZX,ZY-ZRY-1);
+  }
+
+  // ---- Satélite ----
+  function drawSat(){
+    ctx.save();ctx.translate(30,22);
+    ctx.fillStyle='#2266b8';
+    rrp(ctx,-10,-7,20,14,3);ctx.fill();
+    ctx.fillStyle='#1a4e9a';
+    ctx.fillRect(-24,-3,14,6);ctx.fillRect(10,-3,14,6);
+    ctx.fillStyle='#6aabf0';ctx.beginPath();ctx.arc(0,0,3.5,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.font='500 9px Arial';ctx.fillStyle='rgba(25,70,175,0.65)';ctx.textAlign='center';
+    ctx.fillText('Satélite GPS',30,16);
+  }
+
+  // ---- Teléfono ----
+  function drawPhone(animals,t){
+    var px=570,py=18,pw=132,ph=200;
+    ctx.save();
+    ctx.fillStyle='#181818';rrp(ctx,px,py,pw,ph,16);ctx.fill();
+    ctx.fillStyle='#0e0e0e';rrp(ctx,px+4,py+8,pw-8,ph-16,11);ctx.fill();
+    var sx=px+7,sy=py+13,sw=pw-14,sh=ph-26;
+    ctx.fillStyle='#091208';rrp(ctx,sx,sy,sw,sh,7);ctx.fill();
+
+    var mh=Math.floor(sh*0.58);
+    // Zona en mapa
+    var mpx=sx+sw*0.48,mpy=sy+mh*0.50;
+    ctx.beginPath();ctx.ellipse(mpx,mpy,sw*0.34,mh*0.28,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(20,160,90,0.15)';ctx.fill();
+    ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(20,160,90,0.50)';ctx.lineWidth=0.9;ctx.stroke();
+    ctx.setLineDash([]);
+    // Grid
+    ctx.strokeStyle='rgba(30,100,50,0.10)';ctx.lineWidth=0.5;
+    for(var i=1;i<4;i++){ctx.beginPath();ctx.moveTo(sx+i*sw/4,sy);ctx.lineTo(sx+i*sw/4,sy+mh);ctx.stroke();}
+    for(var i=1;i<3;i++){ctx.beginPath();ctx.moveTo(sx,sy+i*mh/3);ctx.lineTo(sx+sw,sy+i*mh/3);ctx.stroke();}
+    // Puntos animales
+    animals.forEach(function(a){
+      var mapX=sx+5+(a.x-(ZX-ZRX))/(ZRX*2)*(sw-10);
+      var mapY=sy+8+(a.y-(ZY-ZRY))/(ZRY*2)*(mh-16);
+      var cx2=Math.max(sx+3,Math.min(sx+sw-3,mapX));
+      var cy2=Math.max(sy+6,Math.min(sy+mh-6,mapY));
+      var col=a.state==='ok'?'#1a9e72':a.state==='warn'?'#e8960e':'#d94040';
+      if(a.state==='shock'){
+        ctx.beginPath();ctx.arc(cx2,cy2,5+Math.abs(Math.sin(t*0.35))*3,0,Math.PI*2);
+        ctx.strokeStyle='rgba(217,64,64,0.40)';ctx.lineWidth=1;ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(cx2,cy2,3.5,0,Math.PI*2);
+      ctx.fillStyle=col;ctx.fill();
+    });
+    // Panel de datos
+    var dp_y=sy+mh;
+    ctx.strokeStyle='rgba(30,160,90,0.25)';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(sx+3,dp_y);ctx.lineTo(sx+sw-3,dp_y);ctx.stroke();
+    var shockA=animals.filter(function(a){return a.state==='shock';})[0];
+    var warnA=animals.filter(function(a){return a.state==='warn';})[0];
+    var alertC=shockA?'#d94040':warnA?'#e8960e':'#1a9e72';
+    var alertT=shockA?'! PULSO ACTIVO':warnA?'! CERCA DEL LÍMITE':'✓ SISTEMA OK';
+    var alertBg=shockA?'rgba(217,64,64,0.15)':warnA?'rgba(232,150,14,0.15)':'rgba(26,158,114,0.12)';
+    ctx.fillStyle=alertBg;ctx.fillRect(sx,dp_y,sw,14);
+    ctx.font='bold 8px Arial';ctx.fillStyle=alertC;ctx.textAlign='center';
+    ctx.fillText(alertT,sx+sw/2,dp_y+10);
+    var col1x=sx+5,col2x=sx+sw/2+2,row_h=13;
+    var rows=[['Hato','3 animales'],['Zona','1 activa'],['Contención','99%+'],['GPS','Señal OK'],['Batería','87%'],['Últ. pos.','2s']];
+    ctx.font='6.5px Arial';
+    rows.forEach(function(r,i){
+      var colx=(i<3)?col1x:col2x;
+      var row_i=i%3;
+      var ry=dp_y+16+row_i*row_h;
+      ctx.fillStyle='rgba(100,200,150,0.50)';ctx.textAlign='left';ctx.fillText(r[0],colx,ry);
+      ctx.fillStyle='rgba(200,240,215,0.80)';ctx.textAlign='right';
+      ctx.fillText(r[1],colx+(i<3?sw/2-8:sw/2-5),ry);
+    });
+    ctx.font='bold 7.5px Arial';ctx.fillStyle='rgba(26,158,114,0.60)';ctx.textAlign='left';
+    ctx.fillText('CERCADO VIRTUAL',sx+4,sy+10);
+    ctx.fillStyle='#2a2a2a';ctx.beginPath();ctx.arc(px+pw/2,py+ph+7,5.5,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  // ---- Líneas de señal ----
+  function drawSignalLines(animals){
+    animals.forEach(function(a){
+      var col=a.state==='ok'?'rgba(26,158,114,0.22)':a.state==='warn'?'rgba(232,150,14,0.32)':'rgba(217,64,64,0.48)';
+      ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle=col;ctx.lineWidth=0.8;
+      ctx.beginPath();ctx.moveTo(30,22);ctx.lineTo(a.x+16,a.y-8);ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
+    });
+    ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(42,114,196,0.25)';ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.moveTo(30,22);ctx.quadraticCurveTo(310,2,570,90);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+  }
+
+  function cCol(s){return s==='ok'?'#1a9e72':s==='warn'?'#e8960e':'#d94040';}
+  function cBdr(s){return s==='ok'?'#0a6046':s==='warn'?'#9a6010':'#982020';}
+
+  // ---- Vaca (blanco con manchas negras) ----
+  function drawCow(x,y,s,t){
+    ctx.save();ctx.translate(x,y);
+    if(s==='shock'&&Math.floor(t/6)%2===0) ctx.globalAlpha=0.60;
+    ctx.fillStyle='#f0eeea';ctx.strokeStyle='#444';ctx.lineWidth=0.8;
+    ctx.beginPath();ctx.ellipse(0,0,22,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#222';
+    ctx.beginPath();ctx.ellipse(-8,-1,7,5,0.3,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(10,3,5,4,-0.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0eeea';ctx.strokeStyle='#444';ctx.lineWidth=0.8;
+    ctx.beginPath();ctx.ellipse(22,-3,10,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(19,-5,4,3,0.4,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#888';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(28,-10);ctx.quadraticCurveTo(31,-16,29,-18);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(26,-10);ctx.quadraticCurveTo(30,-17,28,-19);ctx.stroke();
+    ctx.fillStyle='#f0d0c0';ctx.strokeStyle='#b0907a';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.ellipse(27,-3,4,3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    [[-14,12],[-7,13],[7,13],[15,12]].forEach(function(p){
+      ctx.strokeStyle='#555';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(p[0],5);ctx.lineTo(p[0],p[1]+9);ctx.stroke();
+    });
+    ctx.fillStyle=cCol(s);ctx.strokeStyle=cBdr(s);ctx.lineWidth=0.6;
+    rrp(ctx,15,-8,13,6,3);ctx.fill();ctx.stroke();
+    if(s==='warn'||s==='shock'){
+      var rr2=4.5+Math.sin(t*0.25)*3.5;
+      ctx.beginPath();ctx.arc(21,-17,rr2,0,Math.PI*2);
+      ctx.strokeStyle=cCol(s);ctx.lineWidth=1;ctx.globalAlpha*=0.45;ctx.stroke();ctx.globalAlpha=1;
+      ctx.font='bold 8.5px Arial';ctx.textAlign='center';
+      ctx.fillStyle=s==='warn'?'#7a4409':'#751c1c';
+      ctx.fillText(s==='warn'?'SONIDO':'PULSO',21,-28);
+    }
+    ctx.restore();
+  }
+
+  // ---- Oveja (blanca) ----
+  function drawSheep(x,y,s,t){
+    ctx.save();ctx.translate(x,y);
+    if(s==='shock'&&Math.floor(t/6)%2===0) ctx.globalAlpha=0.60;
+    ctx.fillStyle='#f2f0eb';ctx.strokeStyle='#ccc';ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.ellipse(0,0,18,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    for(var i=0;i<7;i++){
+      ctx.fillStyle=i%2===0?'#eeece6':'#f5f3ee';
+      ctx.beginPath();ctx.arc(-11+i*4,-3+Math.sin(i*1.1)*2.5,5,0,Math.PI*2);
+      ctx.fill();ctx.strokeStyle='#d8d4cc';ctx.lineWidth=0.4;ctx.stroke();
+    }
+    ctx.fillStyle='#f0eee8';ctx.strokeStyle='#ccc';ctx.lineWidth=0.7;
+    ctx.beginPath();ctx.ellipse(17,-2,8,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#e8c0a0';ctx.strokeStyle='#d0a080';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.ellipse(11,-8,3.5,5,0.4,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(22,-8,3.5,5,-0.4,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#aaa';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(20,-8);ctx.lineTo(19,-15);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(21,-8);ctx.lineTo(22,-14);ctx.stroke();
+    ctx.fillStyle='#e8c0a0';ctx.strokeStyle='#d0a080';ctx.lineWidth=0.4;
+    ctx.beginPath();ctx.ellipse(17,2,3,2.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    [[-12,10],[-5,11],[5,11],[12,10]].forEach(function(p){
+      ctx.strokeStyle='#bbb';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(p[0],5);ctx.lineTo(p[0],p[1]+7);ctx.stroke();
+    });
+    ctx.fillStyle=cCol(s);ctx.strokeStyle=cBdr(s);ctx.lineWidth=0.6;
+    rrp(ctx,10,-7,11,5,2.5);ctx.fill();ctx.stroke();
+    if(s==='warn'||s==='shock'){
+      var rr2=4+Math.sin(t*0.25)*3;
+      ctx.beginPath();ctx.arc(15,-15,rr2,0,Math.PI*2);
+      ctx.strokeStyle=cCol(s);ctx.lineWidth=0.9;ctx.globalAlpha*=0.45;ctx.stroke();ctx.globalAlpha=1;
+      ctx.font='bold 8.5px Arial';ctx.textAlign='center';
+      ctx.fillStyle=s==='warn'?'#7a4409':'#751c1c';
+      ctx.fillText(s==='warn'?'SONIDO':'PULSO',15,-26);
+    }
+    ctx.restore();
+  }
+
+  // ---- Caballo (café / castaño) ----
+  function drawHorse(x,y,s,t){
+    ctx.save();ctx.translate(x,y);
+    if(s==='shock'&&Math.floor(t/6)%2===0) ctx.globalAlpha=0.60;
+    ctx.fillStyle='#8B5E3C';ctx.strokeStyle='#5a3a20';ctx.lineWidth=0.85;
+    ctx.beginPath();ctx.ellipse(0,2,20,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(19,-5,8,12,0.15,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(19,-17);ctx.lineTo(18,-30);ctx.strokeStyle='#5a3a20';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#8B5E3C';ctx.strokeStyle='#5a3a20';ctx.lineWidth=0.85;
+    ctx.beginPath();ctx.moveTo(18,-30);ctx.quadraticCurveTo(24,-26,22,-19);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#3d2010';
+    ctx.beginPath();ctx.moveTo(15,-8);ctx.quadraticCurveTo(12,-18,13,-28);
+    ctx.quadraticCurveTo(16,-20,17,-10);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#5a3a20';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(17,-15);ctx.quadraticCurveTo(14,-20,12,-17);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,-15);ctx.quadraticCurveTo(23,-20,25,-17);ctx.stroke();
+    ctx.fillStyle='#7a4e2e';ctx.strokeStyle='#5a3a20';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.ellipse(20,-28,4,3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(70,35,10,0.20)';
+    ctx.beginPath();ctx.ellipse(-4,1,7,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#3d2010';
+    ctx.beginPath();ctx.moveTo(-18,5);ctx.quadraticCurveTo(-26,10,-22,18);ctx.quadraticCurveTo(-18,12,-18,5);ctx.fill();
+    [[-14,11],[-6,13],[6,13],[14,11]].forEach(function(p){
+      ctx.strokeStyle='#5a3a20';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(p[0],8);ctx.lineTo(p[0],p[1]+8);ctx.stroke();
+    });
+    ctx.fillStyle=cCol(s);ctx.strokeStyle=cBdr(s);ctx.lineWidth=0.7;
+    rrp(ctx,12,-11,13,6,3);ctx.fill();ctx.stroke();
+    if(s==='warn'||s==='shock'){
+      var rr2=5+Math.sin(t*0.25)*4;
+      ctx.beginPath();ctx.arc(18,-20,rr2,0,Math.PI*2);
+      ctx.strokeStyle=cCol(s);ctx.lineWidth=1;ctx.globalAlpha*=0.45;ctx.stroke();ctx.globalAlpha=1;
+      ctx.font='bold 8.5px Arial';ctx.textAlign='center';
+      ctx.fillStyle=s==='warn'?'#7a4409':'#751c1c';
+      ctx.fillText(s==='warn'?'SONIDO':'PULSO',18,-32);
+    }
+    ctx.restore();
+  }
+
+  // ---- Etiqueta nombre ----
+  function drawTag(x,y,name,s){
+    ctx.save();
+    ctx.fillStyle='rgba(255,255,255,0.93)';ctx.strokeStyle=cBdr(s);ctx.lineWidth=0.9;
+    rrp(ctx,x-22,y-40,44,15,4);ctx.fill();ctx.stroke();
+    ctx.font='bold 8.5px Arial';
+    ctx.fillStyle=s==='ok'?'#0a6046':s==='warn'?'#7a4409':'#751c1c';
+    ctx.textAlign='center';ctx.fillText(name,x,y-28);
+    ctx.restore();
+  }
+
+  // ---- Animales ----
+  var animals=[
+    {draw:drawCow,   x:260,y:188, vx:0.42,vy:0.28, name:'Vaca',    state:'ok', demo:false},
+    {draw:drawSheep, x:320,y:207, vx:-0.32,vy:0.22, name:'Oveja',  state:'ok', demo:false},
+    {draw:drawHorse, x:285,y:162, name:'Caballo', state:'ok', demo:true}
+  ];
+
+  var t=0;
+  var DEMO=300;
+
+  function updateAnimals(){
+    animals.forEach(function(a){
+      if(a.demo){
+        var ph=t%DEMO;
+        var tx,ty,speed;
+        if(ph<80){
+          tx=ZX+ZRX*0.30;ty=ZY+ZRY*0.22;speed=0.015;a.state='ok';
+        } else if(ph<140){
+          tx=ZX-ZRX*0.90;ty=ZY-ZRY*0.18;speed=0.022;
+          a.state=distZ(a.x,a.y)>0.80?'warn':'ok';
+        } else if(ph<188){
+          tx=ZX-ZRX*1.18;ty=ZY+ZRY*0.06;speed=0.038;a.state='shock';
+        } else if(ph<245){
+          tx=ZX-ZRX*0.22;ty=ZY+ZRY*0.18;speed=0.055;
+          var d=distZ(a.x,a.y);
+          a.state=d>1.0?'shock':d>0.80?'warn':'ok';
+        } else {
+          tx=ZX+ZRX*0.28;ty=ZY-ZRY*0.18;speed=0.018;a.state='ok';
+        }
+        a.x+=(tx-a.x)*speed;
+        a.y+=(ty-a.y)*speed;
+      } else {
+        a.x+=a.vx;a.y+=a.vy;
+        var d=distZ(a.x,a.y);
+        if(d>0.88){a.vx*=-0.75;a.vy*=-0.75;}
+        if(d>1.02){
+          var nx=(a.x-ZX)/ZRX,ny=(a.y-ZY)/ZRY,l=Math.sqrt(nx*nx+ny*ny);
+          a.x=ZX+nx/l*ZRX*0.93;a.y=ZY+ny/l*ZRY*0.93;
+        }
+        var MINV=0.18,MAXV=0.68;
+        if(Math.abs(a.vx)<MINV) a.vx=MINV*(Math.random()>0.5?1:-1);
+        if(Math.abs(a.vy)<MINV) a.vy=MINV*(Math.random()>0.5?1:-1);
+        var sp=Math.sqrt(a.vx*a.vx+a.vy*a.vy);
+        if(sp>MAXV){a.vx=a.vx/sp*MAXV;a.vy=a.vy/sp*MAXV;}
+        a.x=Math.max(50,Math.min(W-160,a.x));
+        a.y=Math.max(50,Math.min(H-40,a.y));
+        a.state=d<0.78?'ok':d<0.96?'warn':'shock';
+      }
+    });
+  }
+
+  // ---- Loop principal ----
+  function frame(){
+    t++;
+    // Re-obtener ctx después de resize (el transform ya está aplicado)
+    var ctx2=C.getContext('2d');
+    ctx2.clearRect(0,0,W,H);
+    // Redibujar con el ctx local
+    ctx=ctx2;
+    drawBg();
+    drawZone();
+    drawSignalLines(animals);
+    drawSat();
+    drawPhone(animals,t);
+    updateAnimals();
+    animals.forEach(function(a){
+      a.draw(a.x,a.y,a.state,t);
+      drawTag(a.x,a.y,a.name,a.state);
+    });
+    requestAnimationFrame(frame);
+  }
+
+  // Arranque con pequeño delay para garantizar layout completo
+  setTimeout(function(){ resizeCanvas(); frame(); }, 60);
+
+})();
+</script>
+</body>
+</html>
